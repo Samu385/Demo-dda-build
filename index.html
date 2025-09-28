@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="en-us">
+<head>
+    <meta charset="utf-8">
+    <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+    <title>Safari Rush Hour</title>
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            text-align: center;
+            background: #1a1a1a;
+            color: white;
+            font-family: Arial, sans-serif;
+        }
+        .header p, .header h1 {
+            margin-top: 3px;
+            margin-bottom: 3px;
+        }
+
+        .header {
+            background: rgba(0, 0, 0, 0.6);
+            padding: 5px 0;
+            width: 100%;
+            position: relative;
+
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 2px;
+        }
+
+        .title {
+            font-size: 36px;
+            margin: 0;
+        }
+        .description,
+        .forms,
+        .level-status,
+        .ID {
+            font-size: 18px;
+            margin-top: 0px;
+        }
+
+        .unity-container {
+            position: relative;
+            width: 70vw;
+            aspect-ratio: 16 / 9;
+            margin: 20px auto;
+            border-radius: 20px;
+            overflow: hidden;
+            background: #000;
+        }
+        .loading {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+        }
+        canvas {
+            width: 100%;
+            height: 100%;
+        }
+        .button-container {
+            margin-top: 20px;
+        }
+        .button {
+            padding: 15px 30px;
+            font-size: 18px;
+            background: #007BFF;
+            color: white;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            margin: 10px;
+        }
+        .celebration {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-direction: column;
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 0.5s, visibility 0.5s;
+            z-index: 10; /* Asegura que esté sobre los cuadrados */
+        }
+
+        .celebration.active {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .celebration-text {
+            font-size: 24px;
+            padding: 20px;
+            background: rgba(255, 255, 255, 0.9); /* Fondo blanco para las letras */
+            color: black;
+            border-radius: 10px;
+            text-align: center;
+        }
+        .square {
+            position: absolute;
+            width: 20px;
+            height: 20px;
+            background: red;
+            opacity: 0.8;
+            animation: explode 1s ease-out forwards;
+        }
+        @keyframes explode {
+            0% { transform: scale(1); opacity: 1; }
+            100% { transform: scale(4); opacity: 0; }
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1 class="title">Safari Rush Hour</h1>
+        <p class="description">Memoria de título de Samuel Quiroz, Contacto: squiroz21@alumnos.utalca.cl</p>
+        <p class="forms">Encuesta después de jugar: <a href="https://forms.gle/CzR1c22MtnD86Xfs9" target="_blank" style="color:#4cb2e5; text-decoration:underline;">https://forms.gle/CzR1c22MtnD86Xfs9</a></p>
+        <div class="ID" id="player-id-container">
+            ID: <span id="player-id" style="user-select: all; font-weight: bold;">(Debes completar el consentimiento informado para ver tu ID...)</span>
+            <button onclick="copyPlayerID()" class="button" style="padding: 5px 10px; font-size: 14px; margin-left: 10px;">Copiar</button>
+        </div>
+        <p class="level-status" id="level-status"></p>
+    </div>
+    <div class="unity-container">
+        <div class="loading" id="loading">Cargando...</div>
+        <canvas id="unity-canvas" tabindex="-1"></canvas>
+    </div>
+    <div class="celebration" id="celebration">
+        <div class="celebration-text" id="celebration-text"></div>
+    </div>
+
+    <div class="celebration" id="celebration">
+        <div class="celebration-text" id="celebration-text"></div>
+        <div id="celebration-container"></div> <!-- Agrega este elemento -->
+    </div>
+
+    <script src="Build/Demo-dda-build.loader.js"></script>
+    <script>
+        var unityInstance = null;
+        
+        createUnityInstance(document.querySelector("#unity-canvas"), {
+            dataUrl: "Build/Demo-dda-build.data",
+            frameworkUrl: "Build/Demo-dda-build.framework.js",
+            codeUrl: "Build/Demo-dda-build.wasm",
+            streamingAssetsUrl: "StreamingAssets",
+            companyName: "Escuela de Ingeniería en Desarrollo de Videojuegos y Realidad Virtual de la Universidad de Talca",
+            productName: "TombScramble",
+            productVersion: "0.1",
+        }).then(instance => {
+            unityInstance = instance;
+            document.getElementById("loading").style.display = "none";
+        });
+        
+    </script>
+
+  <script>
+    // Definición global de las funciones
+    function closeWebPage() {
+        window.close();
+    }
+
+    var levelsCompleted = 0;
+    // var totalLevels = 40; 
+    var levelsToPlay = 10; 
+    // var wereInitialLevelsCompleted = false;
+
+    function initialize(levels)
+    {
+        // totalLevels = newTotalLevels;
+        levelsToPlay = levels;
+        updateLevelStatus();
+    }
+    
+    function updateLevelStatus() {
+        var statusElement = document.getElementById("level-status");
+        // if (wereInitialLevelsCompleted) {
+        //     statusElement.textContent = `${levelsCompleted} / ${totalLevels} niveles para completar TODOS los niveles`;
+        // } else {
+            statusElement.textContent = `${levelsCompleted} / ${levelsToPlay} niveles para completar la prueba`;
+        // }
+    }
+
+    function incrementLevel() {
+        levelsCompleted++;
+        // if(levelsCompleted > levelsToPlay)
+        // {
+        //     wereInitialLevelsCompleted = true;
+        // }
+        // else
+        // {
+        //     wereInitialLevelsCompleted = false;
+        // }
+        updateLevelStatus();
+    }
+    
+    function SetID(id) {
+        var idSpan = document.getElementById("player-id");
+        idSpan.textContent = id;
+    }
+
+    function copyPlayerID() {
+        var idText = document.getElementById("player-id").textContent;
+        navigator.clipboard.writeText(idText).then(() => {
+            alert("ID copiado al portapapeles: " + idText);
+        }).catch(err => {
+            console.error("Error al copiar el ID:", err);
+            alert("No se pudo copiar el ID");
+        });
+    }
+
+
+    function startCelebration(count, message) {
+        const celebration = document.getElementById("celebration");
+        const text = document.getElementById("celebration-text");
+
+        text.innerText = message;
+        celebration.classList.add("active");
+
+        setTimeout(() => {
+            celebration.classList.remove("active");
+        }, 3000); // Ocultar después de 3 segundos
+
+        const container = document.getElementById("celebration-container");
+        container.innerHTML = '';
+
+        for (let i = 0; i < count; i++) {
+            let square = document.createElement("div");
+            square.className = "square";
+            square.style.backgroundColor = `hsl(${Math.random() * 360}, 100%, 50%)`;
+            square.style.left = "50%";
+            square.style.top = "50%";
+            container.appendChild(square);
+            animateSquare(square);
+        }
+    }
+
+    function animateSquare(square) {
+        let angle = Math.random() * 2 * Math.PI;
+        let distance = Math.random() * 200 + 50;
+        let x = Math.cos(angle) * distance;
+        let y = Math.sin(angle) * distance;
+
+        square.animate([
+            { opacity: 1, transform: "scale(1) translate(0, 0)" },
+            { opacity: 0, transform: `scale(1) translate(${x}px, ${y}px)` }
+        ], {
+            duration: 1500 + Math.random() * 1000,
+            easing: "ease-out",
+            fill: "forwards"
+        });
+    }
+  </script>
+</body>
+</html>
